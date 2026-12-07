@@ -1,0 +1,6 @@
+torch
+torchvision
+mup==1.0.0
+numpy
+matplotlib
+pandas

@@ -1,0 +1,4 @@
+# Code runs on Linux; Windows line endings break shell scripts there.
+* text=auto eol=lf
+*.pdf binary
+*.png binary

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Datasets and model weights: too large for git; data.py downloads CIFAR-10
+data/
+*.pt
+*.pth
+*.ckpt
+*.tmp
+checkpoints/
+experiments/results/**/logs/
+
+# Credentials: never commit
+clouds.yaml
+*-openrc.sh
+*-openrc.ps1
+id_rsa*
+id_ed25519*
+*.pem
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
