@@ -1,6 +1,6 @@
 # Preliminary Verification Results & Trends
 
-> **Note:** All results below come from preliminary single-seed verification runs used to validate the implementation and design the main sweep. For full hardware/software consistency, raw preliminary artifacts are not committed; all verification checks (`data.py`, `model.py`, `coord_check.py`) and the full multi-seed 100-epoch sweep will be re-run cleanly on Jetstream2 prior to the final report submission.
+> **Note:** All results below come from preliminary single-seed verification runs used to validate the implementation and design the main sweep. Summary plots and CSVs are stored in [`preliminary_results/`](preliminary_results/) for team review (raw run artifacts are omitted). All verification checks (`data.py`, `model.py`, `coord_check.py`) and the full multi-seed 100-epoch sweep will be re-run cleanly on Jetstream2 prior to the final report submission.
 
 ---
 
@@ -14,6 +14,11 @@
   - **`inv_sqrt_L` (no LayerNorm):** Flat at `1.3–1.6` across all depths 1–64.
   - **`none` (no LayerNorm):** Explodes exponentially (`35` at depth 8, $2\times 10^7$ at depth 32).
   - **`none` + LayerNorm:** Grows as $\sqrt{L}$.
+
+![µP Coordinate Check](preliminary_results/coord_check_mup.png)
+![Standard Parameterization Coordinate Check](preliminary_results/coord_check_sp.png)
+
+*(CSVs: [`coord_check_mup.csv`](preliminary_results/coord_check_mup.csv), [`coord_check_sp.csv`](preliminary_results/coord_check_sp.csv))*
 
 ---
 
@@ -50,6 +55,13 @@ Setup: width 256, `inv_sqrt_L`, no LayerNorm, `MuAdam`, `fp32`, seed 0, 20 epoch
 - **Early-stopping hint even at 20 epochs:** Under early stopping by minimum `val_loss`, depth 4 actually achieves a lower `val_loss` at `3e-3` (`0.632`, `val_acc=0.775`) than at `1e-3` (`0.677`, `val_acc=0.771`), whereas depths 8, 16, and 32 all diverge at `3e-3`.
 - **Late instability at `3e-3`:** While `1e-2` diverged immediately (epoch 2) at all depths, `3e-3` trained smoothly for 14–18 epochs before suddenly hitting `NaN` at depths 8, 16, and 32 (epochs 15, 17, 19).
 
+![20-epoch LR Sweep (Final Epoch)](preliminary_results/lr_sweep_final.png)
+![20-epoch Generalization Gap (Final Epoch)](preliminary_results/gen_gap_final.png)
+![20-epoch LR Sweep (Best Val Loss Epoch)](preliminary_results/lr_sweep_best_val_loss.png)
+![20-epoch Generalization Gap (Best Val Loss Epoch)](preliminary_results/gen_gap_best_val_loss.png)
+
+*(CSVs: [`best_lr_final.csv`](preliminary_results/best_lr_final.csv), [`test_at_best_lr_final.csv`](preliminary_results/test_at_best_lr_final.csv), [`best_lr_best_val_loss.csv`](preliminary_results/best_lr_best_val_loss.csv), [`test_at_best_lr_best_val_loss.csv`](preliminary_results/test_at_best_lr_best_val_loss.csv))*
+
 ---
 
 ## 3. Late-Divergence Diagnostic at `lr=3e-3`
@@ -67,6 +79,8 @@ To verify that the `3e-3` crash was not an implementation bug (and to check whet
 | **11375** | **nan** | **nan** | **nan** | **nan** | **nan** | **nan** |
 
 **Mechanism:** Without LayerNorm, both the MLP and attention value branches scale linearly with the residual norm $h$, so aligned per-block gains compound exponentially with depth ($(1 + c/\sqrt{L})^L \approx e^{c\sqrt{L}}$). Once triggered, `resid_rms` jumped $1880\times$ in $<25$ steps, attention logits (quadratic in $h$) jumped $\approx 1880^2\times$, and backprop amplified gradients to $7.9\times 10^{29}$ → fp32 overflow (`NaN`). Additionally, `MuAdam` normalizes gradients by $\sqrt{v_t}$ and does not scale block LRs by $1/\sqrt{L}$, reducing stability margin at larger depths.
+
+*(Step-level CSVs: [`diag_d8_lr3e-3.csv`](preliminary_results/diag_d8_lr3e-3.csv), [`diag_d16_lr3e-3.csv`](preliminary_results/diag_d16_lr3e-3.csv))*
 
 ---
 
@@ -91,6 +105,8 @@ Setup: deepest model (**depth 32**), `lr=1e-3`, width 256, `inv_sqrt_L`, no Laye
 
 - `val_loss` reaches its minimum right at **epoch 20** (`0.571`) and degrades markedly thereafter (peaking at `0.976` at epoch 93) as clean train accuracy climbs to `99.1%` and `train_eval_loss` drops $11\times$ (`0.294 → 0.027`).
 - `val_acc` peaks at **epoch 50** (`0.827`) and plateaus, doubling the train–val accuracy gap from `8.6%` to `17.4%`.
+
+*(Step-level stability CSV: [`diag_d32_lr1e-3_100ep.csv`](preliminary_results/diag_d32_lr1e-3_100ep.csv))*
 
 ---
 
