@@ -25,6 +25,7 @@ pip install -r requirements.txt
 - `experiments/sweep.py` — Multi-config grid runner with `--hours` graceful stop, resume-safe log appending, and deepest-first scheduling.
 - `experiments/coord_check.py` — µP vs. standard-parameterization coordinate check across widths 64–1024.
 - `experiments/plot.py` — Plots LR sweeps and generalization gaps, outputs aligned-seed best-LR tables (`ddof=1`), early-stopped views (`--best-val-epoch`), and test-set transfer regret (test metrics are never used to select LRs).
+- `experiments/PRELIMINARY_RESULTS.md` — Summary tables and trends from preliminary verification runs.
 - `report/` — Course check-in report.
 
 ## Running
@@ -66,4 +67,4 @@ Preliminary verification runs passed for all pre-sweep checks:
 - **Short-horizon replication (Fig 3(a), 20 epochs):** Optimal LR aligned at `1e-3` across depths 4, 8, 16, and 32 across all training and validation metrics.
 - **Long-horizon stability (100 epochs):** Depth 32 at `lr=1e-3` trained cleanly through 100 epochs without divergence while showing clear overfitting (`val_loss` rising from `0.571` at epoch 20 to `0.836` at epoch 100 as clean train accuracy reached `99.1%`).
 
-For full hardware/software consistency, preliminary artifacts are not committed; all verification checks (`data.py`, `model.py`, `coord_check.py`) and the full multi-seed 100-epoch sweep will be re-run on Jetstream2 prior to the final report submission.
+For full hardware/software consistency, preliminary artifacts are not committed; all verification checks (`data.py`, `model.py`, `coord_check.py`) and the full multi-seed 100-epoch sweep will be re-run on Jetstream2 prior to the final report submission. See [experiments/PRELIMINARY_RESULTS.md](experiments/PRELIMINARY_RESULTS.md) for the full preliminary tables, divergence diagnostic, and 100-epoch overfitting trajectory.
