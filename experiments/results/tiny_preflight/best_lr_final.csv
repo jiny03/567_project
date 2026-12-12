@@ -1,0 +1,13 @@
+metric,depth,best_lr,best_value,n_diverged_at_best,n_present_at_best,log10_best_lr_mean,log10_best_lr_std,n_seeds
+train_loss,8,0.001,1.6244908817123045,0,1,-3.0,nan,1
+train_loss,32,0.001,1.1186106696746088,0,1,-3.0,nan,1
+train_eval_loss,8,0.001,1.2773562805175782,0,1,-3.0,nan,1
+train_eval_loss,32,0.001,0.7367406860351563,0,1,-3.0,nan,1
+val_loss,8,0.001,2.706974963378906,0,1,-3.0,nan,1
+val_loss,32,0.0003,2.7599258544921876,0,1,-3.5228787452803374,nan,1
+train_acc,8,0.001,0.5735575213371266,0,1,-3.0,nan,1
+train_acc,32,0.001,0.6874888869132291,0,1,-3.0,nan,1
+train_eval_acc,8,0.001,0.669,0,1,-3.0,nan,1
+train_eval_acc,32,0.001,0.7892,0,1,-3.0,nan,1
+val_acc,8,0.001,0.3971,0,1,-3.0,nan,1
+val_acc,32,0.001,0.4092,0,1,-3.0,nan,1

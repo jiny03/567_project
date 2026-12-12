@@ -60,7 +60,7 @@ def load(results_dir, epoch, best_val_metric=None):
             m = None
         else:
             continue  # still running
-        setup = (c["width"], c.get("n_heads", 4), c.get("patch_size", 4),
+        setup = (c.get("dataset", "cifar10"), c["width"], c.get("n_heads", 4), c.get("patch_size", 4),
                  c["residual_scale"], c["use_layernorm"], c["precision"],
                  c.get("batch_size", 64), c.get("warmup_steps", 1000), c.get("train_subset"))
         setups.add(setup)
@@ -130,7 +130,7 @@ def main():
         tag = f"best_{a.best_val_epoch}" + (f"_e{a.epoch}" if a.epoch else "")
     else:
         tag = f"epoch{a.epoch}" if a.epoch else "final"
-    width, _heads, _patch, scale, ln, precision, _bs, _warmup, _sub = setup
+    dataset, width, _heads, _patch, scale, ln, precision, _bs, _warmup, _sub = setup
     all_seeds = sorted({s for by_seed in runs.values() for s in by_seed})
     n_seeds = len(all_seeds)
 
@@ -200,7 +200,7 @@ def main():
     handles, labels = axes.flat[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper right", ncol=len(labels), frameon=False, fontsize=9,
                labelcolor=TEXT)
-    fig.suptitle(f"ViT width {width}, {scale}, LayerNorm {'on' if ln else 'off'}, {precision}, "
+    fig.suptitle(f"ViT ({dataset}) width {width}, {scale}, LayerNorm {'on' if ln else 'off'}, {precision}, "
                  f"{n_seeds} seed(s), {tag}  (large dot = best lr, × = diverged)",
                  x=0.01, ha="left", color=TEXT, fontsize=11)
     fig.tight_layout(rect=(0, 0, 1, 0.94))

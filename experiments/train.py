@@ -15,19 +15,20 @@ import torch
 import torch.nn.functional as F
 from mup import MuAdam
 
-from data import get_loaders
+from data import DATASETS, get_loaders
 from model import build_model
 
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser()
+    p.add_argument("--dataset", choices=list(DATASETS), default="cifar10")
     p.add_argument("--depth", type=int, required=True)
     p.add_argument("--lr", type=float, required=True)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--epochs", type=int, default=20)
     p.add_argument("--width", type=int, default=256)
     p.add_argument("--n-heads", type=int, default=4)
-    p.add_argument("--patch-size", type=int, default=4)
+    p.add_argument("--patch-size", type=int, default=None, help="default: 4 for cifar10, 8 for tiny_imagenet")
     p.add_argument("--use-layernorm", action="store_true")
     p.add_argument("--residual-scale", choices=["none", "inv_sqrt_L"], default="inv_sqrt_L")
     p.add_argument("--batch-size", type=int, default=64)
@@ -43,11 +44,17 @@ def parse_args(argv=None):
     p.add_argument("--diag-every", type=int, default=0, help="log attention/resid/logit/grad stats every N steps")
     p.add_argument("--check-finite-every", type=int, default=50, help="check loss finiteness every N steps")
     p.add_argument("--overwrite", action="store_true")
-    return p.parse_args(argv)
+    a = p.parse_args(argv)
+    if a.patch_size is None:
+        a.patch_size = DATASETS[a.dataset]["default_patch_size"]
+    return a
 
 
 def run_id(a):
-    rid = f"d{a.depth}_w{a.width}_lr{a.lr:.2e}_s{a.seed}_e{a.epochs}_{a.residual_scale}"
+    ds_prefix = f"{a.dataset}_" if a.dataset != "cifar10" else ""
+    rid = f"{ds_prefix}d{a.depth}_w{a.width}_lr{a.lr:.2e}_s{a.seed}_e{a.epochs}_{a.residual_scale}"
+    if a.patch_size != DATASETS[a.dataset]["default_patch_size"]:
+        rid += f"_p{a.patch_size}"
     rid += "_ln" if a.use_layernorm else ""
     rid += f"_{a.precision}" if a.precision != "fp32" else ""
     rid += f"_sub{a.train_subset}" if a.train_subset else ""
@@ -148,9 +155,11 @@ def main():
     autocast = set_precision(a.precision)
     seed_everything(a.seed)
 
-    loaders = get_loaders(data_dir=a.data_dir, batch_size=a.batch_size, seed=a.seed,
+    ds_meta = DATASETS[a.dataset]
+    loaders = get_loaders(dataset=a.dataset, data_dir=a.data_dir, batch_size=a.batch_size, seed=a.seed,
                           train_subset=a.train_subset, num_workers=a.num_workers)
     model = build_model(a.depth, a.width, n_heads=a.n_heads, patch_size=a.patch_size,
+                        image_size=ds_meta["image_size"], num_classes=ds_meta["num_classes"],
                         use_layernorm=a.use_layernorm, residual_scale=a.residual_scale).to(device)
     opt = MuAdam(model.parameters(), lr=a.lr)
     # Multiplies each param group's own lr, so MuAdam's per-layer width scaling is kept.

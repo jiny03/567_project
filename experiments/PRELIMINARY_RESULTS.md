@@ -1,6 +1,6 @@
 # Preliminary Verification Results & Trends
 
-> **Note:** All results below come from preliminary single-seed verification runs used to validate the implementation and design the main sweep. Summary plots and CSVs are stored in [`preliminary_results/`](preliminary_results/) for team review (raw run artifacts are omitted). All verification checks (`data.py`, `model.py`, `coord_check.py`) and the full multi-seed 100-epoch sweep will be re-run cleanly on Jetstream2 prior to the final report submission.
+> **Note:** All results below come from preliminary single-seed **CIFAR-10** verification runs used to validate the µP ViT implementation and design the main sweep. Summary plots and CSVs are stored in [`preliminary_results/`](preliminary_results/) for team review (raw run artifacts are omitted). The official multi-seed **Tiny ImageNet** verification and sweep results are stored in `results/tiny_coord_check/`, `results/tiny_preflight/`, `results/tiny_main/`, and `results/tiny_preln/`.
 
 ---
 
@@ -110,9 +110,9 @@ Setup: deepest model (**depth 32**), `lr=1e-3`, width 256, `inv_sqrt_L`, no Laye
 
 ---
 
-## 5. Planned Official Jetstream2 Runs
+## 5. Completed Official Jetstream2 Runs (Tiny ImageNet)
 
-All official results for the final report will be generated on Jetstream2 (`fp32`) in one consistent hardware/software environment:
-1. Re-run sanity & µP checks (`data.py`, `model.py`, `coord_check.py`).
-2. Run the full 100-epoch sweep: **4 depths (`4, 8, 16, 32`) × 7 log-spaced LRs (`1e-4, 2.2e-4, 4.6e-4, 7e-4, 1e-3, 1.5e-3, 2.2e-3`) × 3–5 seeds**.
-3. Evaluate transfer at epoch 20, epoch 100 (final), and early-stopped epochs (`--best-val-epoch val_loss` / `val_acc`), reporting best-LR shift ($\log_{10}$ mean ± std across seeds), generalization gap, and test-set transfer regret.
+Following the preliminary CIFAR-10 verification above, all official report experiments were run on Jetstream2 (`a100`, `--precision tf32`) on **Tiny ImageNet** (`64×64`, 200 classes, `patch_size=8` → 64 tokens):
+1. **Verification & pre-flight:** `results/tiny_coord_check/` (µP vs. SP coordinate check) and `results/tiny_preflight/` (20-epoch LR-bracket check: depths `8, 32` × 5 LRs `3e-5..3e-3` × seed 0).
+2. **Main no-LayerNorm sweep (`results/tiny_main/`, 108 runs):** Depths `4, 8, 16, 32` × 9 LRs (`1.2e-5, 2.5e-5, 5e-5, 1e-4, 2e-4, 4e-4, 7e-4, 1e-3, 1.8e-3`) × seeds `0, 1, 2` × 100 epochs, evaluated at epoch 20, epoch 100, and early-stopped epochs (`best_val_loss`, `best_val_acc`).
+3. **Pre-LN ablation (`results/tiny_preln/`, 54 runs):** `--use-layernorm` across depths `4, 8, 32` × 6 LRs (`2.5e-5, 5e-5, 1e-4, 4e-4, 1e-3, 1.8e-3`) × seeds `0, 1, 2` × 100 epochs, evaluated with the same four views.
